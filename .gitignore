@@ -1,0 +1,4 @@
+*.pdf
+data/*.jpg
+__pycache__/
+.DS_Store
