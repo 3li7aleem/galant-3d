@@ -19,21 +19,21 @@ function curve(points,x){
  }
  return points.at(-1)[1];
 }
-function build(mode) {
+function build(mode,toyota=false) {
  const names=[''],ids={},vertices=[],triangles=[],colors=[],materials=new Map();
- const paint='!959da6',glass='@161f29',chrome='#b4bbc1',silver='#838b91',black='101318',seal='212429',rubber='22252a',ink='090b0e',steel='#585f65',seat='524f4b',trim='313336',red='#b71723',white='#f7f8fb',amber='#f99214';
+ const paint=toyota?'!eeeae3':'!959da6',glass=toyota?'@0f1417':'@161f29',chrome='#b4bbc1',silver='#838b91',black='101318',seal='212429',rubber='22252a',ink='090b0e',steel='#585f65',seat='524f4b',trim='313336',red='#b71723',white='#f7f8fb',amber='#f99214';
  const material=c=>{if(!materials.has(c)){
     const code=parseInt(c.slice(-6),16);
     materials.set(c,colors.push([code>>16,code>>8&255,code&255,{'!':1,'@':2,'#':3}[c[0]]||0])-1);
  }return materials.get(c)};
- function mesh(name,col,U,V,at){
+ function mesh(name,col,U,V,at,normal){
    let part=ids[name]||(ids[name]=names.push(name)-1),mat=material(col);
    let start=vertices.length/8, grid=[], stride=U+1;
    for(let j=0;j<=V;j++)for(let i=0;i<=U;i++)grid.push(at(i/U,j/V));
    for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){
     let k=j*stride+i;
     let a=vec(grid[k+(i<U?1:0)],grid[k-(i?1:0)]), b=vec(grid[k+(j<V?stride:0)],grid[k-(j?stride:0)]);
-    let N=unit(cross(a,b));
+    let N=unit(normal?normal(...grid[k]):cross(a,b));
     vertices.push(...grid[k],...N,mat,part);
     if(i&&j){let l=k+start;triangles.push(l-stride-1,l-stride,l,l-stride-1,l,l-1)}
    }
@@ -72,13 +72,19 @@ function build(mode) {
    let end=(p,t)=>add(p,add(mul(A,r*cos(TAU*t)),mul(B,r*sin(TAU*t))));
    mesh(id,c,n,1,(u,v)=>end(v?b:a,u));for(let p of [a,b])cap(id,c,seq(n,t=>end(p,t)).slice(0,-1),p);
  }
- const wx=[-1.398,1.352], wy=.335;
+ const wx=toyota&&mode==='exterior'?[-1.335,1.215]:[-1.398,1.352], wy=toyota&&mode==='exterior'?.302:.335;
  function wheel(x,s,mechanical=false) {
    let front=x<0,end=front?'F':'B',tail=s>0?'L':'R',z=s*.79;
-   let hub='hub'+end,disc='disc'+end,brake='brake'+end+tail;
+   let hub='hub'+end+(toyota?tail:''),disc='disc'+end,brake='brake'+end+tail;
    const at=(a,r,d)=>[x+cos(a)*r,wy+sin(a)*r,z+s*d];
    const flat=(id,c,r,d,e,n=36)=>cylinder(id,c,at(0,0,d),at(0,0,e),r,n);
    const donut=(id,c,profile,N=56)=>mesh(id,c,N,profile.length-1,(u,v)=>{let [r,d]=profile[Math.round(v*(profile.length-1))];return at(u*TAU,r,d)});
+   if(toyota&&!front){
+     flat(disc,'#544f4e',.137,-.067,.024,40);
+     flat(hub,silver,.071,.025,.057,28);
+     cylinder(brake,chrome,[x-.049,wy+.083,z-s*.075],[x+.049,wy+.083,z-s*.075],.024,14);
+     if(mechanical)return;
+   }
    flat(hub,steel,.073,-.12,.024,18);
    flat(disc,'#737780',.15,-.018,.005);flat(disc,steel,.091,.006,.018);
    flat(hub,'#94999b',.062,.015,.03,20);
@@ -114,6 +120,12 @@ function build(mode) {
    logo('cap',(a,b)=>[x+a,wy+b,z+.116*s],.019,seal)
  }
  function logo(id,map,r,c){
+   if(toyota){
+     for(const [x,y,ry] of [[1,0,.67],[.26,-.015,.62],[.815,.271,.223]]){
+       tube(id,c,seq(32,t=>map(r*x*cos(TAU*t),r*(y+ry*sin(TAU*t)))).slice(0,-1),r*.072,7,true)
+     }
+     return
+   }
    for(let i=0;i<3;i++){
     let a=TAU*i/3,pt=(x,y)=>map((x*cos(a)-y*sin(a))*r,(y*cos(a)+x*sin(a))*r);
     cap(id,c,[pt(0,0),pt(.29,.5),pt(0,1),pt(-.29,.5)])
@@ -346,13 +358,14 @@ function build(mode) {
    accessory('alternator',-.275,.55,-.439,.113,.171,'#b07244');
    accessory('ac',-.218,.267,-.443,.105,.166,cast);
    accessory('water',.172,.387,-.453,.092,.147,steel);
-   accessory('power',.231,.623,-.454,.073,.15,steel);
+   if(!toyota)accessory('power',.231,.623,-.454,.073,.15,steel);
    for(let [x,y,r,id] of [[-.275,.55,.057,'alternator'],[-.218,.267,.068,'ac'],[.172,.387,.058,'water'],[.231,.623,.052,'power'],[0,.288,.075,'crank']]){
+      if(toyota&&id==='power')continue;
       cylinder(id,black,[x,y,-.54],[x,y,-.593],r,24);
       cylinder(id,silver,[x,y,-.593],[x,y,-.598],r*.69,16);
       cylinder(id,seal,[x,y,-.598],[x,y,-.615],.018,6)
    }
-   tube('belt',ink,[[-.334,.549,-.565],[-.281,.609,-.565],[.226,.676,-.565],[.278,.646,-.565],[.235,.364,-.565],[.036,.217,-.565],[-.207,.197,-.565],[-.281,.24,-.565]],.016,6,true);
+   tube('belt',ink,toyota?[[-.334,.549,-.565],[-.288,.611,-.565],[.192,.445,-.565],[.232,.399,-.565],[.036,.217,-.565],[-.207,.197,-.565],[-.281,.24,-.565]]:[[-.334,.549,-.565],[-.281,.609,-.565],[.226,.676,-.565],[.278,.646,-.565],[.235,.364,-.565],[.036,.217,-.565],[-.207,.197,-.565],[-.281,.24,-.565]],.016,6,true);
    box('air',rubber,[.176,.674,.514],[.323,.209,.363],.042);
    box('air',dark,[.176,.775,.514],[.342,.047,.383],.021);
    for(let i=0;i<8;i++)box('air',seal,[.18,.802,.372+i*.041],[.263,.016,.019],.005);
@@ -380,8 +393,9 @@ function build(mode) {
    for(let k=0;k<5;k++)tube('abs',silver,[[.397,.41,.612+k*.036],[.41,.51,.612+k*.036],[.498,.524,.61+k*.038],[.54,.347,.63+k*.043]],.007);
    top('brakeFluid','cbc8b7',.462,.495,.681,.088,.135);top('brakeFluid',ink,.462,.621,.681,.071,.027);
    for(let s of [-1,1]){
-     box('mount',steel,[.022,.283,s*.644],[.158,.093,.262],.02);
-     top('mount',seal,.024,.303,s*.699,.063,.081);bolt('mount',.024,.384,s*.699)
+     const mount=toyota?(s>0?'mountL':'mountR'):'mount';
+     box(mount,steel,[.022,.283,s*.644],[.158,.093,.262],.02);
+     top(mount,seal,.024,.303,s*.699,.063,.081);bolt(mount,.024,.384,s*.699)
    }
  }
  function chassis(){
@@ -396,11 +410,11 @@ function build(mode) {
        cylinder('axle'+tail,chrome,[x,.334,.092*s],[x,.334,.791*s],.032);
        for(let k=0;k<5;k++)cylinder('axle'+tail,rubber,[x,.334,(.491+k*.036)*s],[x,.334,(.509+k*.036)*s],.053+k*.005)
       }
-      let shock=front?'shockF'+tail:'shockB',z=.602*s;
+      let shock=front?'shockF'+tail:'shockB'+(toyota?tail:''),z=.602*s;
       cylinder(shock,seal,[x,.274,.662*s],[x,.659,z],.058);
       cylinder(shock,silver,[x,.583,z],[x,.809,z],.023);
       cylinder(shock,steel,[x,.772,z],[x,.819,z],.108);
-      tube(susp,'#b29464',seq(118,u=>[x+cos(6*TAU*u)*.096,.394+.366*u,z+sin(6*TAU*u)*.096]),.014,6);
+      tube(susp+(toyota?tail:''),'#b29464',seq(118,u=>[x+cos(6*TAU*u)*.096,.394+.366*u,z+sin(6*TAU*u)*.096]),.014,6);
       tube((front?'brakeLineF':'brakeLineB')+tail,chrome,[[x,.38,.78*s],[x-.165,.327,.6*s],[x-.17,.321,.204*s],[-.649,.251,s*.231]],.009,5);
     }
    }
@@ -438,8 +452,9 @@ function build(mode) {
        cylinder(id,chrome,[.137,1.035,z+j*.078],[.167,1.186,z+j*.078],.012)
      }
      box(id,leather,[.175,1.214,z],[.173,.199,.299],.068,tilt);
-     box('belt'+tail,black,[-.002,.467,z-.3*s],[.061,.115,.044],.016);
-     box('belt'+tail,red,[.008,.524,z-.3*s],[.043,.018,.041],.007);
+     const buckleZ=toyota?s*.136:z-.3*s;
+     box('belt'+tail,black,[toyota?-.077:-.002,toyota?.527:.467,buckleZ],[.061,.115,.044],.016);
+     box('belt'+tail,red,[toyota?-.067:.008,toyota?.584:.524,buckleZ],[.043,.018,.041],.007);
      box('trimDoor'+tail,trim,[-.375,.589,.804*s],[1.398,.473,.092],.046);
      box('trimDoor'+tail,seat,[-.27,.603,.754*s],[.683,.11,.102],.033);
      cylinder('speaker',seal,[-.81,.501,.751*s],[-.81,.501,.731*s],.101,24);
@@ -480,11 +495,19 @@ function build(mode) {
    box('gasPedal',rubber,[-.973,.367,.259],[.041,.178,.074],.014)
  }
 
- if(mode==='exterior')exterior();
+ if(mode==='exterior'){
+   if(toyota)root.makeYarisBody({mesh,tube,oval,box,cap,cylinder,seq,curve,mix,add,logo,wx,wy,paint,glass,chrome,black,ink,seal,steel,silver,amber,white});
+   else exterior();
+ }
  if(mode==='engine')engineBay();
  if(mode==='chassis')chassis();
  if(mode==='cabin')cabinView();
- return {names,ids,colors,v:new Float32Array(vertices),t:new Uint32Array(triangles)};
+ if(toyota&&mode!=='exterior'){
+   // Smaller saloon packaging, narrower track and transverse four cylinder.
+   const scale={chassis:[2.55/2.75,.94,.93],cabin:[.93,1,.92],engine:[.93,.96,.91]}[mode];
+   for(let i=0;i<vertices.length;i+=8)for(let k=0;k<3;k++)vertices[i+k]*=scale[k];
+ }
+ return {toyota,names,ids,colors,v:new Float32Array(vertices),t:new Uint32Array(triangles)};
 }
 root.buildGalant=build;
 })(typeof window==='undefined'?globalThis:window);

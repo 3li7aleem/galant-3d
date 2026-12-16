@@ -1,0 +1,78 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141619">
+<meta name="description" content="استكشف تويوتا يارس سيدان 2014 الخليجية ثلاثية الأبعاد، وابحث في مخططات السيارة وأرقام قطع الغيار.">
+<title>Toyota Yaris Sedan 2014 | كتالوج قطع الغيار التفاعلي</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css?v=2">
+<link rel="preload" as="image" type="image/webp" href="studio.webp">
+<script defer src="data/catalog.js"></script>
+<script defer src="parts.js"></script>
+<script defer src="../model.js?v=2"></script>
+<script defer src="../render.js?v=2"></script>
+<script defer src="edition.js"></script>
+<script defer src="sheets.js"></script>
+<script defer src="body.js"></script>
+<script defer src="studio.js"></script>
+<script defer src="../viewer.js?v=2"></script>
+<script defer src="../app.js?v=2"></script>
+</head>
+<body class="toyota">
+<header class="top">
+ <div class="cars" role="navigation" aria-label="اختيار السيارة" dir="ltr">
+   <a class="brand" href="../" title="Galant 2009" aria-label="Galant 2009"><svg viewBox="0 0 64 56" width="43" height="41" fill="#fa303e" aria-hidden="true"><path d="m32 0 10.67 18.5L32 37 21.33 18.5ZM0 55.5 10.67 37H32L21.33 55.5ZM32 37h21.33L64 55.5H42.67Z"/></svg><b>Galant <small>2009</small></b></a>
+   <a class="brand" href="./" title="Yaris 2014" aria-label="Yaris 2014" aria-current="page"><svg viewBox="0 0 66 46" width="44" height="34" fill="none" stroke="currentColor" stroke-width="3.7" aria-hidden="true"><ellipse cx="33" cy="23" rx="30" ry="19"/><ellipse cx="33" cy="23" rx="8" ry="18"/><ellipse cx="33" cy="14" rx="24" ry="9"/></svg><b>Yaris <small>2014</small></b></a>
+ </div>
+ <form id="searchForm" role="search" autocomplete="off">
+  <i data-icon="search"></i><input id="query" type="search" autocapitalize="off" spellcheck="false" aria-label="ابحث باسم القطعة أو رقمها أو رمز المخطط" placeholder="ابحث باسم القطعة أو رقمها أو رمز المخطط" aria-controls="results" aria-expanded="false">
+  <button id="clearSearch" title="مسح البحث" type="button" hidden><i data-icon="close"></i></button><kbd dir="ltr">/</kbd>
+  <div id="results" hidden></div>
+ </form>
+ <nav>
+  <button data-action="browse" title="فهرس الكتالوج"><i data-icon="grid"></i><span>الفهرس</span></button>
+  <button data-action="saved" title="القطع المحفوظة"><i data-icon="save"></i><span>المحفوظات</span><b id="count" hidden>0</b></button>
+  <button class="help" data-action="help" title="دليل الاستخدام"><i data-icon="help"></i></button>
+ </nav>
+</header>
+<main>
+ <section id="stage" aria-label="استكشاف السيارة ثلاثية الأبعاد">
+   <div class="sceneHead" dir="ltr">
+     <h1>YARIS <small>2014</small></h1>
+     <div class="spec">NCP150L <b></b> 1.5 L <b></b> A/T <b></b> GCC</div>
+   </div>
+   <button id="expand" class="square" title="توسيع العرض" data-action="expand"><i data-icon="expand"></i></button>
+   <div id="angles" role="group" aria-label="طريقة عرض السيارة" dir="rtl">
+     <button data-view="front" aria-pressed="true" title="منظر واقعي أمامي">أمام</button>
+     <button data-view="back" aria-pressed="false" title="منظر واقعي خلفي">خلف</button>
+     <button data-view="orbit" aria-pressed="false" title="تدوير المجسّم ثلاثي الأبعاد"><i data-icon="rotate"></i> <bdi>3D</bdi></button>
+   </div>
+   <div id="scene">
+    <canvas id="floor" aria-hidden="true"></canvas>
+    <canvas id="car" tabindex="0" aria-label="اسحب للتدوير أو استخدم مفاتيح الاتجاهات، واضغط على أي جزء لعرض رقمه"></canvas>
+    <div id="markers"></div>
+    <div id="finder" hidden></div>
+    <div class="loading" id="loading">جارٍ تجهيز المجسّم…</div>
+   </div>
+   <div class="tools" dir="ltr" role="group" aria-label="أدوات العرض">
+     <div><button data-action="plus" title="تقريب"><i data-icon="plus"></i></button><button data-action="minus" title="إبعاد"><i data-icon="minus"></i></button></div>
+     <div><button data-action="reset" title="استعادة زاوية العرض"><i data-icon="reset"></i></button><button data-action="pins" title="إخفاء العلامات أو إظهارها" aria-pressed="true"><i data-icon="pin"></i></button></div>
+   </div>
+   <div class="stageFooter">
+    <div id="modes" role="group" aria-label="مناظر السيارة">
+     <button data-mode="exterior" aria-pressed="true"><i data-icon="car"></i>الهيكل</button>
+     <button data-mode="engine" aria-pressed="false"><i data-icon="engine"></i>المحرك</button>
+     <button data-mode="chassis" aria-pressed="false"><i data-icon="wheel"></i>الشاسيه</button>
+     <button data-mode="cabin" aria-pressed="false"><i data-icon="seat"></i>المقصورة</button>
+    </div>
+    <p class="hint"><i data-icon="rotate"></i> اسحب للعرض ثلاثي الأبعاد <b>·</b> اضغط على أي جزء لمعرفة رقمه</p>
+   </div>
+ </section>
+ <aside id="details" aria-label="تفاصيل القطعة" tabindex="-1"></aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="modalBody"></div></dialog>
+<div id="toast" role="status"></div>
+<noscript>يلزم تفعيل JavaScript لتشغيل الكتالوج التفاعلي.</noscript>
+</body></html>

@@ -25,40 +25,48 @@ document.querySelectorAll('button[title]').forEach(el=>el.setAttribute('aria-lab
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const action=(a,k,title,cl='btnIcon')=>'<button class="'+cl+'" data-action="'+a+'" title="'+title+'" aria-label="'+title+'">'+icon(k)+'</button>';
 const sectionNames=['المحرك','نقل الحركة والعفشة','الهيكل والمقصورة','الكهرباء والتكييف'];
-const aliases={7:'موتور مكينة',10:'تاكيهات تكايات جوان غطاء بلف',11:'وش سلندر',18:'كراسي المكينة قاعدة ماكينة',20:'بستم بساتم كرنك',26:'فيلتر سيفون زيت',30:'تانكي بنزين طرمبة بترول',33:'رشاشات انجيكتر بوابة ثروتل',35:'مضخة الميه طرمبة الماء',36:'حساس حرارة ثرموستات',38:'راديتر رديتر مروحة تبريد',43:'شكمان عادم',45:'سلف السلف الستار ستارتر المارش مارش بادئ الحركة استارتر',47:'بوجيه بوجيهات بوجي شمعات احتراق كويل',55:'قير فتيس جيربوكس اوتوماتيك',82:'كوبلن كبالن عكوس يسار',83:'كوبلن كبالن عكوس يمين',87:'كاوتش إطار كفر تاير جنط رنج عجلة',92:'مساعد امامي مساعدات يايات',96:'مساعد خلفي مساعدات يايات',99:'تيل فحمات بريك فرامل امامية',101:'تيل فحمات بريك فرامل خلفية',108:'abs مانع انغلاق',109:'abs',110:'طارة دركسيون',116:'باور مضخة سير دينامو',120:'فلتر هوا',122:'دينمو دينامو مولد مولّد شحن الدينامو',123:'غطاء محرك كبوت بونيت',129:'ازاز جام امامي قزاز',142:'شنطه صندوق',152:'باب أمامي ازاز امامى',159:'باب خلفي ازاز خلفى',168:'مراية مرايا جانبية مرآة منظر',198:'اكصدام صدام بمبر امامى',199:'شبكة امامية',200:'اكصدام بمبر صدام خلفى',205:'فانوس امامي كشاف شمعة لايت انوار',206:'فانوس امامي كشاف شمعة لايت انوار',207:'فوج لايت كشافات',210:'فانوس خلفي اسطب ليت',214:'مساحة',216:'عداد طبلون',231:'بطاريه بطارية',250:'ضاغط المكيف تكييف كمبريسر'};
+const isToyota=!!window.YARIS_ALIASES;
+const sheets=window.YarisSheets;
+const aliases=window.YARIS_ALIASES||{7:'موتور مكينة',10:'تاكيهات تكايات جوان غطاء بلف',11:'وش سلندر',18:'كراسي المكينة قاعدة ماكينة',20:'بستم بساتم كرنك',26:'فيلتر سيفون زيت',30:'تانكي بنزين طرمبة بترول',33:'رشاشات انجيكتر بوابة ثروتل',35:'مضخة الميه طرمبة الماء',36:'حساس حرارة ثرموستات',38:'راديتر رديتر مروحة تبريد',43:'شكمان عادم',45:'سلف السلف الستار ستارتر المارش مارش بادئ الحركة استارتر',47:'بوجيه بوجيهات بوجي شمعات احتراق كويل',55:'قير فتيس جيربوكس اوتوماتيك',82:'كوبلن كبالن عكوس يسار',83:'كوبلن كبالن عكوس يمين',87:'كاوتش إطار كفر تاير جنط رنج عجلة',92:'مساعد امامي مساعدات يايات',96:'مساعد خلفي مساعدات يايات',99:'تيل فحمات بريك فرامل امامية',101:'تيل فحمات بريك فرامل خلفية',108:'abs مانع انغلاق',109:'abs',110:'طارة دركسيون',116:'باور مضخة سير دينامو',120:'فلتر هوا',122:'دينمو دينامو مولد مولّد شحن الدينامو',123:'غطاء محرك كبوت بونيت',129:'ازاز جام امامي قزاز',142:'شنطه صندوق',152:'باب أمامي ازاز امامى',159:'باب خلفي ازاز خلفى',168:'مراية مرايا جانبية مرآة منظر',198:'اكصدام صدام بمبر امامى',199:'شبكة امامية',200:'اكصدام بمبر صدام خلفى',205:'فانوس امامي كشاف شمعة لايت انوار',206:'فانوس امامي كشاف شمعة لايت انوار',207:'فوج لايت كشافات',210:'فانوس خلفي اسطب ليت',214:'مساحة',216:'عداد طبلون',231:'بطاريه بطارية',250:'ضاغط المكيف تكييف كمبريسر'};
 const terms={'BOLT':'مسمار تثبيت','NUT':'صامولة','WASHER':'وردة','GASKET':'جوان','CLIP':'مشبك','GROMMET':'حلقة مطاطية','SCREW':'برغي','BULB':'لمبة','COVER':'غطاء','SOCKET':'قاعدة لمبة','O-RING':'حلقة إحكام','SWITCH':'مفتاح','MOTOR':'محرك كهربائي','SEAL':'مانع تسريب','HOSE':'خرطوم','BEARING':'رولمان بلي','BUSHING':'جلبة','CAP':'غطاء','FUSE':'فيوز','BRACKET':'حامل','SPARK PLUG':'شمعة الإشعال','SPRING':'نابض','PAD SET':'طقم فحمات الفرامل','CLAMP':'قفيز','RELAY':'ريليه','VALVE':'صمام','FILTER':'فلتر','HINGE':'مفصلة','SENSOR':'حساس','BELT':'سير','FAN':'مروحة','RING':'حلقة','PULLEY':'بكرة'};
 const normalize=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[أإآ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9ء-ي]+/g,' ').trim();
 const all=[],pages={},byRow={},mapping=Object.values(PARTS);
 const empty=t=>'<p class="empty">'+esc(t)+'</p>';
 const matches=(txt,q)=>normalize(q).split(' ').every(w=>txt.includes(w)||(w.startsWith('ال')&&w.length>3&&txt.includes(w.slice(2))));
 for(const [i,g] of CATALOG.entries()){
- pages[g.p]=g;g.group=GROUPS[g.p];g.file=Math.floor(i/5);g.main=g.title.split(' |')[0];
- g.index=normalize([g.group,g.title,aliases[g.p]||'',g.p].join(' '));
- g.list=g.parts.map(([num,en,pnc,qty,page],j)=>{
+ pages[g.p]=g;g.group=GROUPS[g.p];g.file=Math.floor(i/(isToyota?4:5));g.main=g.title.split(' |')[0];
+ g.index=normalize([g.group,g.title,g.code||'',aliases[g.p]||'',g.p].join(' '));
+ g.list=g.parts.map(([num,en,pnc,qty,page,dates],j)=>{
   const links=mapping.filter(a=>a.p===g.p&&a.pnc===pnc);
-  const short=terms[en.split(',')[0]],ar=links[0]?.name||short||g.group;
-  const row={num,en,pnc,qty,page,g,ar,id:g.p+'-'+j,key:links[0]?.key};
-  row.index=normalize([num,en,pnc,page,ar,/\bLH\b/.test(en)?'يسار شمال أيسر':/\bRH\b/.test(en)?'يمين أيمن':'',g.index].join(' '));
+  const short=(isToyota&&({'19100P':'بوجيه · شمعة الإشعال','23221':'طرمبة البنزين','04465':'فحمات الفرامل الأمامية','04495':'تيل الفرامل الخلفي','16361':'مروحة الردياتير','16363':'محرك مروحة التبريد','80960':'موتور الباور الكهربائي','22030':'بوابة الهواء','13516B':'رشاش الزيت','13411':'عمود الكرنك','12101A':'مسمار تصريف الزيت','42611G':'بلف الإطار','58113A':'أرضية السيارة الأمامية'}[pnc]))||terms[en.split(',')[0]];
+  const shared=isToyota&&links.length>1?({'42601':'جنط العجلة','86160':'سماعة أمامية'}[pnc]):'';
+  const specific=isToyota&&({'15600A':'وصلة فلتر الزيت','47313J':'خرطوم الفرامل الأمامي رقم 2','47313A':'خرطوم الفرامل الأمامي رقم 1'}[pnc]);
+  const ar=shared||links[0]?.name||specific||short||g.group;
+  const row={num,en,pnc,qty,page,dates,g,ar,id:g.p+'-'+j,key:links[0]?.key};
+  const words=isToyota?({'19100P':'البواجي بوجيهات بوجي شمعات احتراق','04465':'تيل سفايف فحمات أمامية','04495':'سفايف فحمات تيل خلفية'}[pnc]||''):'';
+  row.words=normalize(words);
+  row.index=normalize([words,num,num.replaceAll('-',''),en,pnc,page,ar,...links.map(a=>a.name),/\bLH\b/.test(en)?'يسار شمال أيسر':/\bRH\b/.test(en)?'يمين أيمن':'',g.index].join(' '));
   byRow[row.id]=row;all.push(row);return row
  });
 }
 function ranked(q){
  const n=normalize(q),code=n.replaceAll(' ','');
  function rank(r){
-   if(r.num.toLowerCase()===code)return 0;
+   if(r.num.replaceAll('-','').toLowerCase()===code)return 0;
    if(r.pnc.toLowerCase()===code)return 1;
-   if(r.num.toLowerCase().startsWith(code)||r.pnc.toLowerCase().startsWith(code))return 2;
-   if(normalize(r.ar)===n)return 3;
+   if(r.num.replaceAll('-','').toLowerCase().startsWith(code)||r.pnc.toLowerCase().startsWith(code))return 2;
+   if(r.words&&matches(r.words,q))return 3;
+   if(normalize(r.ar)===n&&(r.key||r.ar!==r.g.group))return 3;
    if(r.key&&matches(normalize(r.ar),q))return 4;
    if(r.key)return 5;
    if(r.en.includes('ASSY')||r.en.includes('KIT'))return 6;
    return 7
  }
- return all.filter(r=>matches(r.index,n)||r.num.toLowerCase().includes(code)||r.pnc.toLowerCase().includes(code)).map(r=>[r,rank(r)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
+ return all.filter(r=>matches(r.index,n)||r.num.replaceAll('-','').toLowerCase().includes(code)||r.pnc.toLowerCase().includes(code)).map(r=>[r,rank(r)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
 }
 const panel=$('#details'),modal=$('#modal'),input=$('#query'),results=$('#results');
 let selected,linked,view='v',figure=null,stored=[],toastTimer,focusIndex=-1,viewer,searchMatches=[],fallbackMode=false;
-const localKey='galant.bookmarks.v1';
+const localKey=isToyota?'yaris.bookmarks.v1':'galant.bookmarks.v1';
 try{stored=JSON.parse(localStorage.getItem(localKey)||'[]').filter(id=>byRow[id])}catch{}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 function count(){const el=$('#count');el.textContent=stored.length;el.hidden=!stored.length}
@@ -113,7 +121,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#searchForm'))
 let lastBrowse=0,browseQ='';
 function browse(section=0,query=''){
  lastBrowse=section;browseQ=query;
- showDialog('فهرس الكتالوج','<div class="scroll"><input id="catalogFilter" class="filterInput" placeholder="ابحث في 195 مخططًا بالاسم أو رقم الصفحة" aria-label="تصفية المخططات"><div class="filters">'+['الكل',...sectionNames].map((s,i)=>'<button data-section="'+i+'" aria-pressed="'+(i===section)+'">'+s+'</button>').join('')+'</div><div id="browseList"></div></div>','browse');
+ showDialog('فهرس الكتالوج','<div class="scroll"><input id="catalogFilter" class="filterInput" placeholder="ابحث في '+CATALOG.length+' مجموعة بالاسم أو رقم الصفحة" aria-label="تصفية المخططات"><div class="filters">'+['الكل',...sectionNames].map((s,i)=>'<button data-section="'+i+'" aria-pressed="'+(i===section)+'">'+s+'</button>').join('')+'</div><div id="browseList"></div></div>','browse');
  const f=$('#catalogFilter');f.value=query;
  function update(){
    browseQ=f.value;
@@ -123,12 +131,17 @@ function browse(section=0,query=''){
  f.oninput=update;$('.filters').onclick=e=>{const k=e.target.closest('[data-section]');if(!k)return;lastBrowse=+k.dataset.section;document.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',b===k));update()};update()
 }
 function help(){
+ if(isToyota){
+   showDialog('دليل استخدام يارس','<div class="scroll helptext"><h3>يارس سيدان · <bdi>NCP150L-CEPRKV</bdi></h3><p>نسخة الخليج، أكتوبر 2014. محرك 1NZ-FE سعة 1.5 لتر وناقل أوتوماتيكي بأربع سرعات. يمين ويسار بحسب جلوس السائق.</p><h3>كيف تجد القطعة؟</h3><p>اختر «أمام» أو «خلف» لاستكشاف صورتين توضيحيتين للسيارة. اضغط على الجزء نفسه أو على علامة فوقه. اسحب لتدوير المجسّم ثلاثي الأبعاد. قرّب بإصبعين أو بعجلة الماوس. يمكنك استخدام مفاتيح الأسهم وHome.</p><h3>مرجع الأرقام</h3><p>جداول كتالوج تويوتا رقم 149330 من PartSouq. يضم 126 مجموعة من النسخة المرفقة. الصور الواقعية مولّدة للتوضيح، ومجسّم السيارة ومجموعاتها الميكانيكية تقريبية. بعض التجهيزات الظاهرة في الصور لا تحمل رقمًا في هذه الفئة. اعتمد على رقم OEM في الجدول وطابق التجهيز ورقم الشاسيه قبل الشراء.</p><p>إذا تعددت الأرقام أو تواريخ الإنتاج لنفس الرمز ستجدها تحت تفاصيل القطعة. يمكنك البحث برقم تويوتا مع الشرطة أو بدونها.</p>'+(sheets&&!sheets.ready()?sheets.button:'')+'<a href="https://github.com/3li7aleem/galant-3d" target="_blank" rel="noopener">ملفات المشروع على GitHub</a></div>');
+   return
+ }
  showDialog('دليل الاستخدام','<div class="scroll helptext"><h3>جالانت ES الخليجية · DJ1A</h3><p>إنتاج ديسمبر 2009، محرك 2400 سم³ وناقل أوتوماتيكي. الجهة اليسرى واليمنى بحسب اتجاه جلوس السائق.</p><h3>اختيار القطع</h3><p>اسحب السيارة للتدوير واضغط على الجسم نفسه أو على العلامات. استخدم عجلة الماوس أو إصبعين للتقريب. للتحريك اضغط Shift واسحب. تقدر تستخدم مفاتيح الاتجاهات مع + و − وزر Home.</p><h3>كيف تقرأ الرقم؟</h3><p>انسخ رقم القطعة من خانة OEM. رمز PNC يحدد موضعها في المخطط فقط. اضغط على رقم محدد في الرسم لعرض أرقامه، أو استخدم قائمة المخطط لأي رمز آخر. لو ظهر أكثر من رقم، طابق الفئة والتجهيز ورقم الشاسيه قبل الشراء.</p><h3>المصدر</h3><p>جداول ومخططات كتالوج PartSouq ‏MMC202408، إصدار جالانت المرفق من 253 صفحة. المجسّم ومواقع الأجزاء والصور الملونة تقريبية. يُرجع إلى المخطط الأصلي لتأكيد الموضع. هذا دليل مستقل.</p><a href="https://github.com/3li7aleem/galant-3d" target="_blank" rel="noopener">ملفات المشروع على GitHub</a></div>')
 }
 window.PLATES={};const pending={};
 function plate(g,suffix,el,after){
  const key=String(g.p)+(g.view?suffix:'');
- el.alt=suffix?'صورة توضيحية لمجموعة '+g.group:'مخطط '+g.group;
+ if(sheets&&sheets.ready()&&!PLATES[key])PLATES[key]=sheets.load(g.p);
+ el.alt=isToyota?'رسم مجموعة '+g.group:suffix?'صورة توضيحية لمجموعة '+g.group:'مخطط '+g.group;
  const show=()=>{if(el.isConnected){el.onload=after||null;el.src=PLATES[key]}};
  if(PLATES[key])return show();
  if(!pending[g.file])pending[g.file]=new Promise((resolve,reject)=>{
@@ -138,10 +151,17 @@ function plate(g,suffix,el,after){
  });
  pending[g.file].then(show).catch(()=>{delete pending[g.file];if(el.isConnected)el.alt='تعذّر تحميل الرسم. افتح المخطط للمحاولة مجددًا.'})
 }
-const tabLine=(g,which,loc)=>'<div class="tabLine">'+(g.view?'<button data-picture="v" data-loc="'+loc+'" class="'+(which?'on':'')+'">صورة توضيحية</button>':'')+'<button data-picture="" data-loc="'+loc+'" class="'+(which?'':'on')+'">المخطط الأصلي</button></div>';
+const tabLine=(g,which,loc)=>isToyota?'<span class="plateLabel">'+(g.original?'رسم الكتالوج':'صورة توضيحية')+' · '+g.code+'</span>':'<div class="tabLine">'+(g.view?'<button data-picture="v" data-loc="'+loc+'" class="'+(which?'on':'')+'">صورة توضيحية</button>':'')+'<button data-picture="" data-loc="'+loc+'" class="'+(which?'':'on')+'">المخطط الأصلي</button></div>';
 function setPicture(){
  let g=selected.g;if(!g.view)view='';
  let el=$('.preview');el.classList.toggle('original',!view);
+ if(sheets&&!sheets.ready()){
+   el.classList.add('locked');
+   const key=linked?.key||selected.key,crop=YarisPhotos.detail(key);
+   el.innerHTML=(crop?'<button class="inspect" data-action="inspect" title="تكبير موضع القطعة">'+crop+'<span class="mag">'+icon('zoom')+'</span></button>':'')+sheets.button;
+   return
+ }
+ el.classList.remove('locked');
  el.innerHTML='<button class="art" data-action="zoomPreview" title="فتح الصورة والقائمة"><img alt=""><span class="mag">'+icon('zoom')+'</span></button>'+tabLine(g,view,'panel');
  plate(g,view,el.querySelector('img'))
 }
@@ -150,22 +170,23 @@ function renderDetails(r,key){
  const g=r.g,info=linked||PARTS[r.key],name=linked?.name||r.ar;
  let others=g.list.filter(a=>a.id!==r.id),same=others.filter(a=>a.pnc===r.pnc),related=others.filter(a=>a.pnc!==r.pnc);
  const opposite=r.pnc.replace(/[LR]$/,m=>m==='L'?'R':'L');
- const rank=a=>a.pnc===opposite?0:a.key?1:a.en.includes('ASSY')?2:a.en.includes('KIT')?3:4;
+ const frontHoses=isToyota&&r.missing&&key?.startsWith('brakeLineF');
+ const rank=a=>frontHoses&&['47313A','47313J'].includes(a.pnc)?-1:a.pnc===opposite?0:a.key?1:a.en.includes('ASSY')?2:a.en.includes('KIT')?3:4;
  related.sort((a,b)=>rank(a)-rank(b));
  let fromGroup=CATALOG.filter(o=>o.p!==g.p&&o.main===g.main&&o.section===g.section).map(o=>o.p);
  let links=[...new Set([...(info?.also||[]),...fromGroup])];
- let warn=g.p===80?'يوجد اختلاف بين نسختين في بند مصباح عصا الجير. راجع ملاحظة المخطط.':[208,209,249,253].includes(g.p)?'هذا المخطط مخصص لفئة أخرى في الكتالوج. تحقق من توافقه مع الفئة الخليجية.':'';
+ let warn=isToyota?'':g.p===80?'يوجد اختلاف بين نسختين في بند مصباح عصا الجير. راجع ملاحظة المخطط.':[208,209,249,253].includes(g.p)?'هذا المخطط مخصص لفئة أخرى في الكتالوج. تحقق من توافقه مع الفئة الخليجية.':'';
  const saved=stored.includes(r.id);
  panel.innerHTML='<div class="panelTop"><span class="kick">'+icon('cube')+' تفاصيل القطعة</span><button class="page" data-action="drawing">ص '+r.page+'</button></div>'+
  '<div class="summary"><div class="titleRow"><div><h2 aria-live="polite">'+esc(name)+'</h2><p dir="ltr">'+esc(r.en)+'</p></div>'+
- '<button class="btnIcon '+(saved?'saved':'')+'" data-action="save" aria-pressed="'+saved+'" title="'+(saved?'إزالة من المحفوظات':'حفظ القطعة')+'">'+icon('save')+'</button></div>'+
+ (r.missing?'':'<button class="btnIcon '+(saved?'saved':'')+'" data-action="save" aria-pressed="'+saved+'" title="'+(saved?'إزالة من المحفوظات':'حفظ القطعة')+'">'+icon('save')+'</button>')+'</div>'+
  '<figure class="preview"></figure>'+
- '<div class="partNumber"><div class="spread"><div><label>رقم القطعة <bdi>OEM</bdi></label><strong id="oem">'+r.num+'</strong></div>'+action('copy','copy','نسخ رقم القطعة','btnIcon copy')+'</div>'+
- '<div class="infoStrip"><span>رمز الرسم <b dir="ltr">'+r.pnc+'</b></span><span>الكمية <b>'+r.qty+'</b></span></div></div>'+
+ (r.missing?'<div class="notice">'+(frontHoses?'يميّز الجدول بين الخرطوم رقم 1 ورقم 2 من دون تحديد اليمين واليسار. راجع الرقمين أدناه.':'لم يرد رقم مستقل لهذا الجزء في جدول هذه الفئة. '+(g.list.length?'يمكنك مراجعة القطع المتاحة في المجموعة أدناه.':'المجموعة مذكورة في الفهرس من دون أرقام قطع.'))+'</div>':'<div class="partNumber"><div class="spread"><div><label>رقم القطعة <bdi>OEM</bdi></label><strong id="oem">'+r.num+'</strong></div>'+action('copy','copy','نسخ رقم القطعة','btnIcon copy')+'</div>'+
+ '<div class="infoStrip"><span>رمز الرسم <b dir="ltr">'+r.pnc+'</b></span><span>الكمية <b>'+r.qty+'</b></span></div>'+(r.dates&&r.dates!=='—'?'<span class="term">فترة الإنتاج <bdi>'+esc(r.dates.replace('»','–'))+'</bdi></span>':'')+'</div>')+
  '<button class="diagramName" data-action="drawing"><span>'+esc(g.group)+'</span>'+icon('book')+'</button>'+
- '<span class="variant" dir="ltr">'+esc(g.title)+'</span></div>'+
+ '<span class="variant" dir="ltr">'+(g.code?g.code+' · ':'')+esc(g.title)+'</span></div>'+
  (warn?'<div class="warning">'+warn+'</div>':'')+
- (same.length?'<div class="relHead"><h3>أرقام أخرى لنفس رمز الرسم</h3></div>'+same.map(a=>row(a,true)).join('')+'<p class="fine">طابق التجهيز قبل اختيار الرقم.</p>':'')+
+ (same.length?'<div class="relHead"><h3>'+(same.every(a=>a.num===r.num)?'بنود أخرى بنفس الرقم':'أرقام أخرى لنفس رمز الرسم')+'</h3></div>'+same.map(a=>row(a,true)).join('')+'<p class="fine">طابق التجهيز قبل اختيار الرقم.</p>':'')+
  '<div class="relHead"><h3>قطع نفس المخطط</h3><button class="smallLink" data-action="drawing">عرض الكل ('+g.list.length+')</button></div>'+
  related.slice(0,4).map(a=>row(a,true)).join('')+
  (!related.length?'<button class="btnLight block" data-action="drawing">'+icon('book')+'فتح المخطط</button>':'')+
@@ -173,16 +194,20 @@ function renderDetails(r,key){
  '<button class="btnLight block" data-action="browse">'+icon('grid')+'تصفّح الفهرس الكامل</button>'+
  '<p class="fine">المجسّم والصور الملونة للتوضيح. طابق رقم القطعة مع رقم الشاسيه وتجهيز السيارة قبل الشراء.</p>';
  setPicture();panel.scrollTop=0;
- $('.stageFooter').dataset.caption=name+'  ·  '+r.num;
+ $('.stageFooter').dataset.caption=name+'  ·  '+(r.num||'غير مدرج');
  if(location.hash!=='#'+r.id)try{history.replaceState(null,'','#'+r.id)}catch{}
 }
 function onPart(key){
- let part=PARTS[key],r=pages[part.p].list.find(a=>a.pnc===part.pnc);view='v';renderDetails(r,key)
+ let part=PARTS[key];if(!part)return;
+ let g=pages[part.p],r=g.list.find(a=>a.pnc===part.pnc);
+ if(!r&&isToyota&&!part.pnc)r={id:'part-'+key,missing:true,key,g,num:'',pnc:'',en:g.title,ar:part.name,page:g.p};
+ if(!r)return;
+ view='v';renderDetails(r,key)
 }
 function choose(r){
  if(!r)return;const old=selected;
  if(modal.open)modal.close();clearSearch();
- let key=r.key||mapping.find(a=>a.p===r.g.p&&/\bRH\b/.test(r.en)&&a.key.endsWith('R'))?.key||mapping.find(a=>a.p===r.g.p)?.key;
+ let key=r.key||mapping.find(a=>a.pnc&&a.p===r.g.p&&/\bRH\b/.test(r.en)&&a.key.endsWith('R'))?.key||mapping.find(a=>a.pnc&&a.p===r.g.p)?.key;
  if(!r.key&&old?.g===r.g&&viewer.active()&&PARTS[viewer.active()].p===r.g.p)key=viewer.active();
  if(key!==viewer.active())viewer.showPart(key);
  view='v';renderDetails(r,r.key);
@@ -209,16 +234,17 @@ function diagram(g,picture=''){
 }
 function drawList(exact=''){
  const g=figure.g,q=$('#filterPNC').value;
- let set=g.list.filter(r=>exact?r.pnc===exact:matches(r.index,q));
+ let set=g.list.filter(r=>exact?(isToyota?r.num:r.pnc)===exact:matches(r.index,q));
  if(!q&&selected?.g===g)set.sort((a,b)=>Number(b===selected)-Number(a===selected));
  let label=!g.list.length?'هذه الصفحة مرجع رسومي ولا تحتوي على أرقام قطع سارية.':'لا توجد قطعة مطابقة هنا.';
  $('#drawingList').innerHTML=(q?'<button class="smallLink block" data-action="allDrawing">إظهار كل قطع المخطط</button>':'')+(set.map(r=>row(r,true)).join('')||empty(label))+displayNotes(g);
  $('#drawingList').scrollTop=0;
- document.querySelectorAll('.spot').forEach(b=>b.classList.toggle('checked',b.dataset.pnc===(exact||q.toUpperCase()|| (selected?.g===g?selected.pnc:''))))
+ document.querySelectorAll('.spot').forEach(b=>b.classList.toggle('checked',(b.dataset.num||b.dataset.pnc)===(exact||q.toUpperCase()|| (selected?.g===g?(isToyota?selected.num:selected.pnc):''))))
 }
 function sizePaper(){
  if(!figure||!$('#paperScroll'))return;
  const viewport=$('#paperScroll'),paper=$('#paper'),img=paper.querySelector('img');
+ if(!img)return;
  const aspect=img.naturalWidth?img.naturalWidth/img.naturalHeight:.78;
  let w=Math.min(viewport.clientWidth,viewport.clientHeight*aspect);
  paper.style.width=Math.max(1,w*figure.zoom)+'px'
@@ -226,6 +252,17 @@ function sizePaper(){
 function drawPaper(){
  let {g,picture}=figure;const paper=$('#paper');
  $('#switch').innerHTML=tabLine(g,picture,'modal');
+ if(sheets&&!sheets.ready()){
+   paper.style.width='100%';paper.innerHTML='<div class="localSheet">'+icon('book')+sheets.button+'</div>';
+   $('.zoomControls').hidden=true;$('#paperTip').textContent='كل أرقام المجموعة متاحة في القائمة.';return
+ }
+ $('.zoomControls').hidden=false;
+ if(isToyota){
+    const spots=g.spots||[];
+    paper.innerHTML='<img alt="">'+spots.map(([num,x,y,w,h])=>'<button class="spot '+(selected?.num===num?'checked':'')+'" data-num="'+num+'" title="'+num+'" aria-label="رقم القطعة '+num+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"></button>').join('');
+    $('#paperTip').textContent=spots.length?'اضغط على رقم محدد لعرضه بالقائمة. مرجع الأرقام هو الجدول.':'راجع أرقام القطع من قائمة المجموعة.';
+    plate(g,'',paper.querySelector('img'),sizePaper);sizePaper();return
+ }
  let labels=Object.entries(g.labels||{});
  paper.innerHTML='<img alt="">'+(picture?'':labels.map(([code,[x,y,w,h]])=>'<button class="spot '+(selected?.g===g&&code===selected.pnc?'checked':'')+'" data-pnc="'+code+'" title="'+code+'" aria-label="رمز '+code+'" style="left:'+(x-.48)+'%;top:'+(y-.24)+'%;width:'+(w+.96)+'%;height:'+(h+.48)+'%"></button>').join(''));
  $('#paperTip').textContent=picture?'صورة توضيحية للمجموعة. افتح المخطط الأصلي لمراجعة الرموز.':labels.length?'اضغط على أي رمز محدد بالأحمر لإظهار أرقامه في القائمة.':'راجع الرموز من قائمة المخطط.';
@@ -245,7 +282,9 @@ function run(cmd){
   case 'close':modal.close();break;
   case 'save':toggleSave();break;
   case 'saved':showDialog('القطع المحفوظة','<div class="scroll">'+(stored.length?stored.map(id=>row(byRow[id])).join(''):empty('اضغط على علامة الحفظ بجانب اسم القطعة لتجدها هنا.'))+'</div>');break;
-  case 'copy':copy(selected.num);break;
+  case 'copy':if(selected.num)copy(selected.num);break;
+  case 'inspect':showDialog(linked?.name||selected.ar,'<div class="closeup">'+YarisPhotos.detail(linked?.key||selected.key)+'</div><p class="cropNote">لقطة توضيحية من عرض السيارة</p>');break;
+  case 'loadSheets':sheets?.open();break;
   case 'drawing':diagram(selected.g);break;
   case 'zoomPreview':diagram(selected.g,view);break;
   case 'returnIndex':browse(lastBrowse,browseQ);break;
@@ -266,6 +305,7 @@ document.addEventListener('click',e=>{
  if(d.row)choose(byRow[d.row]);
  if(d.group){clearSearch();diagram(pages[d.group])}
  if(d.picture!==undefined){if(d.loc==='panel'){view=d.picture;setPicture()}else{figure.picture=d.picture;figure.zoom=1;drawPaper();drawList()}}
+ if(d.num){$('#filterPNC').value=d.num;drawList(d.num)}
  if(d.pnc){$('#filterPNC').value=d.pnc;drawList(d.pnc)}
 });
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
@@ -275,5 +315,16 @@ document.addEventListener('keydown',e=>{
  if(!modal.open&&e.key==='/'&&!e.target.matches('input')){e.preventDefault();input.focus()}
 });
 if(matchMedia('(max-width:590px)').matches)input.placeholder='اسم القطعة أو رقمها';
-count();viewer=GalantViewer(onPart);const initial=byRow[location.hash.slice(1)];if(initial)choose(initial);else onPart('lampL');
-window.addEventListener('hashchange',()=>{if(byRow[location.hash.slice(1)])choose(byRow[location.hash.slice(1)])});
+document.addEventListener('sheetsReady',()=>{
+ if(modal.open&&!figure)modal.close();
+ setPicture();if(figure)drawPaper();toast('تم فتح الرسومات على هذا الجهاز');
+});
+document.addEventListener('sheetsFailed',e=>alert(e.detail));
+function openHash(){
+ const id=location.hash.slice(1),r=byRow[id],key=id.slice(5);
+ if(r)choose(r);
+ else if(isToyota&&id.startsWith('part-')&&Object.hasOwn(PARTS,key)){viewer.showPart(key);onPart(key)}
+ else if(!selected)onPart('lampL');
+}
+count();viewer=GalantViewer(onPart);openHash();
+window.addEventListener('hashchange',openHash);

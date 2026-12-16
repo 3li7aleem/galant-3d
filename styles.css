@@ -113,3 +113,90 @@ h3{font-weight:600;font-size:1rem}.badge{background:#e9ecf0;color:#626975;paddin
  .partNumber strong{font-size:23px}.titleRow{margin-bottom:11px}.partNumber{padding:11px 14px}.infoStrip{padding-top:9px;margin-top:9px}.summary .diagramName{margin-top:13px}.row .code{font-size:14px}#details{padding-top:16px}.art{height:201px}.stageFooter:before{margin-bottom:5px}}
 @media(max-width:370px){.spec{font-size:11px}h1{font-size:23px}nav .help{display:none}#modes button{font-size:12px}#modes svg{width:16px}.plateNav .tabLine button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Independent, stable catalog routes with a shared vehicle switcher. */
+.cars{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #ffffff21;border-radius:13px;background:#0a0c0e}
+.cars .brand{color:#adb2ba;border:1px solid transparent;border-radius:9px;gap:10px;height:43px;padding:4px 14px;white-space:nowrap}
+.cars .brand svg{width:32px;height:29px}
+.cars .brand b{font:700 16px/1.04 Arial,sans-serif;letter-spacing:.02em}
+.cars .brand small{display:block;font:500 11px Arial,sans-serif;color:#b8bdc5;letter-spacing:.11em;margin-top:1px}
+.cars .brand:hover{background:#ffffff12}
+.cars .brand[aria-current]{color:#fff;background:linear-gradient(145deg,#363a40,#26292f);border-color:#ffffff21;box-shadow:0 2px 4px #0003}
+.cars .brand:not([aria-current]) svg{filter:grayscale(1);opacity:.75}
+.cars .brand[aria-current] svg[stroke]{color:#ff4854}
+#angles{display:flex;align-items:center;position:absolute;right:calc(clamp(18px,2.4vw,40px) + 57px);top:clamp(23px,4vh,53px);height:46px;gap:4px;background:#141619b8;border:1px solid #ffffff2b;border-radius:12px;z-index:2;padding:4px}
+#angles button{height:100%;padding:0 15px;min-width:53px;border-radius:8px;gap:5px;font-weight:700;font-size:14px;color:#d6dae0}
+#angles button:hover{background:#ffffff1c}
+#angles button[aria-pressed=true]{color:#1b1e21;background:#f6f6f5;box-shadow:0 2px 6px #0003}
+#angles svg{width:19px}
+.toyota #stage{background:radial-gradient(ellipse at 52% 43%,#65676a,#35383b 51%,#1b1e22 89%)}
+.toyota #stage:before{opacity:.22}
+.toyota #stage.studio{background:radial-gradient(ellipse at 46% 69%,#5d5f61 0%,transparent 61%),linear-gradient(#17191c 0,#383a3e 37%,#4b4d50 52%,#15171b 96%)}
+.toyota #stage.studio:before{opacity:0}
+.toyota #scene{inset:13% .5% 16%}
+.toyota .partNumber strong{font-size:clamp(23px,1.8vw,32px)}
+.toyota .preview .art{background:#eee}
+.toyota .tabLine{display:none}
+.toyota #switch{display:block;font-size:14px;font-weight:bold;color:#52555b}
+.toyota .notice{background:#f3f1ed;color:#594835;padding:13px 15px;border:1px solid #e1dcd3;border-radius:10px;line-height:1.8;font-size:15px}
+.toyota .term{display:block;letter-spacing:0;font:14px/1.6 Arial,Arabic;color:#636973;margin-top:5px}
+.toyota .row{gap:5px}
+.toyota .row strong{font-size:14px}
+.toyota .code{font-size:14px}
+.toyota .infoStrip{flex-wrap:wrap}
+.toyota .spot{min-width:7px;min-height:5px}
+.toyota #paper .spot{outline:1px solid #ffffff75;background:transparent;box-shadow:none}
+.toyota #paper .spot.checked,.toyota #paper .spot:hover{outline:2px solid #e32739;box-shadow:0 0 0 3px #fff7;background:#e3273928}
+.studio .pin{box-shadow:0 2px 6px #0007,0 0 0 4px #0001;background:#171818ad}
+.studio .pin.current,.studio .pin:hover{background:#e82b40;box-shadow:0 0 0 5px #e82b4038}
+@media(max-width:1080px){
+ .cars .brand{height:38px;padding:2px 10px;gap:7px}.cars .brand b{font-size:14px}.cars .brand svg{width:26px}.cars .brand small{font-size:10px}
+ #angles{height:41px;right:calc(clamp(18px,2.4vw,40px) + 49px)}
+ #angles button{padding:0 10px;min-width:47px}
+ .top{gap:15px;padding:0 16px}
+ .toyota .code{font-size:13px}
+}
+@media(max-width:820px){
+ #angles{top:16px;right:67px}.top{gap:10px;padding:0 12px}
+ .cars .brand{padding:2px 8px}.cars .brand b{font-size:13px}.cars .brand svg{width:23px}
+ .toyota #scene{inset:14% .5% 19%}
+}
+@media(max-width:690px){
+ .cars{gap:2px;padding:3px}.cars .brand{height:36px;padding:0 6px;gap:4px}
+ .cars .brand b{display:block;font-size:12px;letter-spacing:0}.cars .brand small{display:none}
+}
+@media(max-width:590px){
+ .cars .brand{padding:1px 6px;display:flex;flex-direction:column;gap:0;height:40px;min-width:42px}
+ .cars .brand svg{height:20px}.cars .brand b{font-size:10px}.top{padding:0 9px;gap:7px}nav{gap:4px}
+ #angles{top:auto;right:50%;transform:translateX(50%);bottom:69px;height:34px;border-radius:9px;gap:3px;padding:3px}
+ #angles button{min-width:54px;font-size:13px;padding:0 9px;border-radius:6px}
+ #angles svg{width:17px}
+ .toyota #stage{height:clamp(381px,52svh,550px)}.toyota #stage.showAngles #scene{inset:17% 0 26%}
+ .toyota.expanded #stage{height:100dvh}.toyota.expanded #angles{bottom:112px}
+ .toyota .partNumber strong{font-size:23px}.toyota .code{font-size:14px}
+}
+@media(max-width:395px){nav .help{display:none}.cars .brand{min-width:37px;padding:1px 4px}.top{gap:6px}#query{font-size:13px}.toyota .code{font-size:13px}}
+@media(max-width:350px){.cars .brand svg{height:19px}.cars .brand b{font-size:10px}nav{gap:0}#query{font-size:12px}#searchForm{padding:0 6px}}
+@media(max-height:640px) and (min-width:821px){#angles,.toyota #expand{top:16px}.toyota #scene{inset:16% 0 18%}}
+
+
+.toyota .preview.locked{padding:13px 16px;background:#f2f4f6;border:1px solid #e1e5ea;border-radius:12px}
+.toyota .locked .art{height:auto;min-height:39px;font-size:15px;color:#22272d;cursor:pointer;font-weight:bold;background:none;justify-content:start}
+.toyota .locked .art:hover{color:var(--red)}
+.sheetButton{margin-top:7px;background:white}
+.locked .fine{margin:9px 0 0;font-size:12px}
+.localSheet{margin:auto;direction:rtl;padding:clamp(14px,5%,35px);max-width:390px;text-align:center}
+.localSheet>.icon{width:39px;height:39px;margin:0 auto 12px;color:#656971}
+.plateLabel{display:block;font-size:13px;color:#575b61;font-weight:bold;padding:5px 10px}
+.toyota .preview .plateLabel{text-align:center}
+.toyota .plateNav .plateLabel{padding:3px}
+@media (max-width:590px){.localSheet>.icon{display:none}.localSheet .fine{margin-top:8px}}
+
+.toyota .preview.locked{padding:0;border:none;background:none}
+.detailCrop{position:relative;width:100%;aspect-ratio:2.15;overflow:hidden;background:linear-gradient(145deg,#383a3d,#252629)}
+.detailCrop img{position:absolute;display:block;height:auto;max-width:none}
+.inspect{width:100%;position:relative;cursor:zoom-in;overflow:hidden;border-radius:12px}
+.inspect .mag{position:absolute;bottom:10px;left:10px;background:#ffffffdf;display:grid;place-items:center;color:#242528;border-radius:8px;padding:6px}
+.cropNote{padding:9px;text-align:center;color:#555;font-size:14px}
+.toyota .sheetButton{font-size:.87rem}
+.toyota .locked .fine{padding-inline:4px;margin:6px 0}

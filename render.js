@@ -39,7 +39,19 @@ function render(model,cam,frame,active='',hover=''){
    let diff=max(0,-nx*.38+ny*.83+nz*.4), spec=0;
    let bright=.52+.45*diff+.21*ny;
    const glow=band(ry,.76-.12*rx,.16),bar=band(ry,.32+.15*rx,.049),horizon=band(ry,.07,.047);
-   if(type===1){
+   if(model.toyota&&type===1){
+     // Soft light boxes, grey cyclorama and a narrow strip of reflected floor.
+     bright=.696+.207*ny+.128*diff+.042*fres+.042*rx;
+     bright+=.08*band(ry,.46,.45)+.066*band(ry,-.38,.28)-.074*band(ry,-.13,.174);
+     spec=9*glow+24*bar+6*horizon+fres*22+14*band(rx-.24*rz,.29,.26)*band(ry,.43,.58);
+     if(bright>.91)bright=.91+(bright-.91)*.36;
+   }else if(model.toyota&&type===2){
+     bright=.83+.24*ny+.54*diff;
+     spec=3+30*max(0,ry)+9*band(rx,.4,.6)+13*band(rz,.72,.4)+fres*37;
+     spec+=24*band(rx+.47*ry,.16,.16)*band(ry,.69,.74)+12*band(rz-.8*ry,-.22,.17);
+     const pos=v[i]+.41*v[i+1],head=band(pos,.28,.195)+band(pos,1.23,.26);
+     spec-=13*head*band(v[i+1],1.149,.22);
+   }else if(type===1){
      bright=.51+.25*ny+.24*diff+.21*fres+.1*rx;
      bright+=.25*band(ry,.36,.4)+.18*band(ry,-.62,.43)-.18*band(ry,-.18,.22);
      spec=glow*42+bar*53+horizon*15+max(0,ry-.91)*250+fres*29;
@@ -57,7 +69,7 @@ function render(model,cam,frame,active='',hover=''){
    const occ=.58+.42*min(1,max(0,(v[i+1]+.02)*2.6));
    let R=(col[0]*bright+spec)*occ,G=(col[1]*bright+spec)*occ,Bl=(col[2]*bright+spec*1.025)*occ;
    if(id===A||id===B){
-     const w=id===B?.32:.18;
+     const w=model.toyota?(id===B?.21:.085):(id===B?.32:.18);
      R=R*(1-w)+w*255+12;G=G*(1-w)+w*55;Bl=Bl*(1-w)+w*32
    }
    tmp[k+3]=min(255,max(0,R));tmp[k+4]=min(255,max(0,G));tmp[k+5]=min(255,max(0,Bl));

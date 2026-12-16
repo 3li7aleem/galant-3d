@@ -3,15 +3,52 @@
 window.GalantViewer=function(onSelect){
  const scene=document.getElementById('scene'),canvas=document.getElementById('car'),bg=document.getElementById('floor'),marks=document.getElementById('markers'),tip=document.getElementById('finder');
  const ctx=canvas.getContext('2d'),floor=bg.getContext('2d');
- const {render,newFrame,cameraPose,presets}=Galant3D;
+ const {render,newFrame,cameraPose}=Galant3D;
+ const isYaris=!!window.makeYarisBody,stage=document.getElementById('stage'),angles=document.getElementById('angles');
+ const presets={...Galant3D.presets};
+ if(isYaris)presets.exterior={...presets.exterior,a:-.69,e:.173,focus:[-.13,.708,0],fit:[4.94,2.54]};
+ let angle=isYaris?'front':'orbit';
+ const studio=isYaris?makeStudio(()=>request(),()=>{angle='orbit';angles.hidden=true;syncAngle();request()}):null;
+ const photo=()=>mode==='exterior'&&angle!=='orbit';
+ function syncAngle(){
+   if(!angles)return;
+   stage.classList.toggle('showAngles',mode==='exterior'&&!angles.hidden);
+   stage.classList.toggle('studio',photo());
+   for(let btn of angles.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn.dataset.view===angle);
+   document.querySelector('.hint').innerHTML='<i>'+document.querySelector('[data-action="reset"] svg').outerHTML+'</i>'+(photo()?'اسحب للعرض ثلاثي الأبعاد':'اسحب للتدوير')+' <b>·</b> اضغط على الجزء لعرض رقمه';
+ }
+ function studioSide(key){
+    if(/^(tail|trunk|emblem|bumperB|rearGlass|exhaust|quarter|fuel|reflect|rearPlate|garnish)/.test(key))return 'back';
+    if(/^(lamp|hood|grille|wind|badge|bumperF|plate|lower|fog|wiper)/.test(key))return 'front';
+    return '';
+ }
+ function changeAngle(next,fromDrag=false){
+    if(!isYaris||mode!=='exterior')return;
+    let previous=angle;angle=next;
+    if(!fromDrag){
+       cam={...presets.exterior};
+       if(next==='orbit'&&previous==='back')cam.a=.74;
+    }else if(previous==='back')cam.a=.74;
+    hover='';tip.hidden=true;needsCenter=true;syncAngle();
+    const preferred=studioSide(selected);
+    if(!fromDrag&&next!=='orbit'&&(!studio.has(next,selected)||(preferred&&preferred!==next)))select(next==='front'?'lampL':'tailL');
+    request(fromDrag);
+ }
+ if(angles)angles.onclick=e=>{const b=e.target.closest('[data-view]');if(b)changeAngle(b.dataset.view)};
+
  const cache={},pointers=new Map(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const examples={exterior:'lampL',engine:'alternator',chassis:'brakeFL',cabin:'steering'};
  const pins={exterior:['hood','mirrorL','doorBL','rimF','wind','trunk','mirrorR','doorBR','grille','tailL','tailR','rearGlass','roof'],engine:['alternator','starter','air','battery','rocker','radiator','coolant'],chassis:['discF','shockB','short','fuelTank','exhaust','armB'],cabin:['steering','seatR','backSeat','dash','lever','audio']};
+ if(isYaris){pins.chassis[3]="shockBL";pins.exterior.push("handleFL","fuel","antenna")}
  let mode,model,cam,frame,selected='',hover='',displayPins=true,queued=0,timer,moving=false,drag=false,pinch=0,down,needsCenter=true;
- function getModel(name){return cache[name]||(cache[name]=buildGalant(name))}
+ function getModel(name){return cache[name]||(cache[name]=buildGalant(name,isYaris))}
  function use(name,notify=true){
    mode=name;model=getModel(name);cam={...presets[name]};needsCenter=true;selected=examples[name];hover='';tip.hidden=true;
    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+   if(isYaris){
+     if(name==='exterior'&&angle==='back')selected='tailL';
+     angles.hidden=name!=='exterior';syncAngle();
+   }
    if(notify)onSelect(selected);
    request(false)
  }
@@ -37,7 +74,7 @@ window.GalantViewer=function(onSelect){
       g.strokeStyle=style;g.lineWidth=weight;g.beginPath();
       points.forEach((point,i)=>{let [x,y]=project(point);if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.stroke()
    }
-   let size=mode==='exterior'||mode==='chassis'?2.77:mode==='engine'?1.14:1.84;
+   let size=isYaris&&mode==="exterior"?2.54:mode==='exterior'||mode==='chassis'?2.77:mode==='engine'?1.14:1.84;
    let y=mode==='cabin'?.165:.004;
    const circle=(r,n=144)=>Array.from({length:n+1},(_,i)=>[r*Math.cos(i/n*Math.PI*2),y,r*Math.sin(i/n*Math.PI*2)]);
    if(c.e>.055){
@@ -58,7 +95,7 @@ window.GalantViewer=function(onSelect){
      if(mode==='exterior'){
        shadow(0,0,3.18,1.43,.89);
        for(let x of [-1.59,0,1.51])shadow(x,0,1.65,1.24,.65);
-       for(let x of [-1.398,1.352])for(let z of [-.79,.79])shadow(x,z,.56,.266,.98)
+       for(let x of (isYaris?[-1.335,1.215]:[-1.398,1.352]))for(let z of [-.75,.75])shadow(x,z,.56,.266,.98)
      }else shadow(0,0,size*1.08,1.25,.83)
    }
  }
@@ -92,7 +129,7 @@ window.GalantViewer=function(onSelect){
     b.setAttribute('aria-label',PARTS[key].name);b.title=PARTS[key].name;
     b.onclick=()=>select(key);
     marks.append(b);
-    if(key===selected&&w>590&&cam.zoom<1.4){
+    if(key===selected&&w>590&&cam.zoom<1.4&&!photo()){
       let label=document.createElement('span');label.className='callout';label.textContent=PARTS[key].name;
       let below=y>h*.47,offY=below?Math.min(h-y-19,Math.max(47,h*.185)):-Math.min(y-19,Math.max(47,h*.16));
       if(Math.abs(offY)>35){
@@ -108,10 +145,17 @@ window.GalantViewer=function(onSelect){
  }
  function draw(){
    queued=0;let w=scene.clientWidth,h=scene.clientHeight;if(!w||!h)return;
-   if(needsCenter)center(w,h);
+   if(needsCenter&&!photo())center(w,h);
    const rasterLimit=moving?790:1950,ratio=Math.min(moving?1:2,rasterLimit/Math.max(w,h));
    let iw=Math.round(w*ratio),ih=Math.round(h*ratio);
    if(!frame||frame.w!==iw||frame.h!==ih){canvas.width=iw;canvas.height=ih;frame=newFrame(iw,ih)}
+   if(photo()){
+     floor.clearRect(0,0,bg.width,bg.height);
+     if(studio.draw(angle,ctx,frame,model,{...cam,compact:w<560},selected,hover)){
+       callouts(w,h);document.getElementById('loading').hidden=true
+     }
+     return;
+   }
    let c={...cam,zoom:cam.zoom*cam.scale};
    paintFloor(w,h,c);
    render(model,c,frame,selected,hover);
@@ -140,10 +184,11 @@ window.GalantViewer=function(onSelect){
      }
      if(!drag&&Math.hypot(p[0]-down[0],p[1]-down[1])<4)return;
      drag=true;let dx=p[0]-last[0],dy=p[1]-last[1];
-     if(e.shiftKey||e.buttons===2){
+     if(e.shiftKey||e.buttons===2||(photo()&&cam.zoom>1.05)){
        cam.dx=clamp((cam.dx||0)+dx/scene.clientWidth,-.7,.7);
        cam.dy=clamp((cam.dy||0)+dy/scene.clientHeight,-.7,.7)
      }else{
+       if(photo())changeAngle("orbit",true);
        cam.a-=dx/scene.clientWidth*5.2;cam.e=clamp(cam.e+dy/scene.clientHeight*2.24,-.34,1.52)
      }
      needsCenter=true;request(true);return
@@ -168,6 +213,7 @@ window.GalantViewer=function(onSelect){
  canvas.addEventListener('keydown',e=>{
    let keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'];if(!keys.includes(e.key))return;
    e.preventDefault();const i=keys.indexOf(e.key);
+   if(photo()&&i<=3)changeAngle('orbit',true);
    if(i===7)cam={...presets[mode]};else if(i>3)zoom(i===6?.8:1.24);else if(i<2)cam.a+=(i>0?-.19:.19);else cam.e=clamp(cam.e+(i===2?.14:-.14),-.34,1.52);
    needsCenter=true;request()
  });
@@ -177,14 +223,20 @@ window.GalantViewer=function(onSelect){
    if(!target)return;
    use(target,false);selected=key;
    if(mode==='exterior'){
-     const rear=/^(tail|trunk|emblem|bumperB|rearGlass|exhaust|quarter|fuel)/.test(key);
+     const preferred=studioSide(key),rear=preferred==='back';
+     if(photo()){
+        if(preferred&&studio.has(preferred,key))angle=preferred;
+        else if(!studio.has(angle,key))angle=studio.has('front',key)?'front':studio.has('back',key)?'back':'orbit';
+        syncAngle();
+     }
      const right=/R$/.test(key)&&!['rimF','rimB'].includes(key);
      cam.a=rear?.84:-.79;if(right)cam.a=-Math.PI-cam.a;
      if(['roof','wind','rearGlass','hood'].includes(key))cam.e=.61;
      if(key==='floor')cam.e=-.34;
+     if(key==='antenna')cam.e=.39;
    }else if(mode==='engine'){
      if(['ac','water','power','belt','crank'].includes(key)){cam.a=-2.92;cam.e=.39}
-     if(['pan','filter','block','gearbox','mount'].includes(key)){cam.a=1.68;cam.e=-.21}
+     if(['pan','filter','block','gearbox','mount','mountL','mountR'].includes(key)){cam.a=1.68;cam.e=-.21}
    }else if(mode==='cabin'&&['dash','audio','hvac','cluster','steering'].includes(key)){cam.a=1.27;cam.e=.91}
    else if(mode==='chassis'&&key.endsWith('R'))cam.a=-2.51;
    needsCenter=true;request()
